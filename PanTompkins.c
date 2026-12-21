@@ -460,11 +460,11 @@ void LPFilter(int16_t *val)
 
 		// ------- Filter based on selected Form ------- //
 #if (FILTER_FORM == 1)
-		w = *val + (PT_dptr->LP_buf[1] << 1) - PT_dptr->LP_buf[0];
-		*val = w - (PT_dptr->LP_buf[half_pointer] << 1) + PT_dptr->LP_buf[PT_dptr->LP_pointer];
+		w = *val + (PT_dptr->LP_buf[1] * 2) - PT_dptr->LP_buf[0];
+		*val = w - (PT_dptr->LP_buf[half_pointer] * 2) + PT_dptr->LP_buf[PT_dptr->LP_pointer];
 		PT_dptr->LP_buf[PT_dptr->LP_pointer] = w;
 #else
-		w = (LP_y_old << 1) - LP_y_new + *val - (PT_dptr->LP_buf[half_pointer] << 1) + PT_dptr->LP_buf[PT_dptr->LP_pointer];
+		w = (LP_y_old * 2) - LP_y_new + *val - (PT_dptr->LP_buf[half_pointer] * 2) + PT_dptr->LP_buf[PT_dptr->LP_pointer];
 		LP_y_new = LP_y_old;
 		LP_y_old = w;
 		PT_dptr->LP_buf[PT_dptr->LP_pointer] = *val;
@@ -550,7 +550,7 @@ void DerivFilter(void)
 	int16_t w;
 
 	w = PT_dptr->DR_buf[0] - PT_dptr->DR_buf[2];
-	w += ((PT_dptr->HPF_val - PT_dptr->DR_buf[3]) << 1);
+	w += ((PT_dptr->HPF_val - PT_dptr->DR_buf[3]) * 2);
 	w >>= 3;
 	PT_dptr->DR_buf[3] = PT_dptr->DR_buf[2];
 	PT_dptr->DR_buf[2] = PT_dptr->DR_buf[1];
@@ -891,7 +891,9 @@ Returns instantanous heart rate per minute.
 Input - Fs : Sampling Frequency of the signal
 *************************************/
 int16_t PT_get_ShortTimeHR_output(int16_t Fs) {
-	return (60 / (PT_dptr->Recent_RR_M / Fs));
+	if (PT_dptr->Recent_RR_M <= 0 || Fs <= 0)
+		return 0;
+	return (int16_t)(((int32_t)60 * Fs) / PT_dptr->Recent_RR_M);
 }
 
 /************************************
@@ -900,7 +902,9 @@ Returns robust heart rate per minute
 Input - Fs : Sampling Frequency of the signal
 *************************************/
 int16_t PT_get_LongTimeHR_output(int16_t Fs) {
-	return (60 / (PT_dptr->RR_M / Fs));
+	if (PT_dptr->RR_M <= 0 || Fs <= 0)
+		return 0;
+	return (int16_t)(((int32_t)60 * Fs) / PT_dptr->RR_M);
 }
 
 

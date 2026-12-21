@@ -106,7 +106,7 @@ void HPFilter(void);
 void DerivFilter(void);
 void SQRFilter(void);
 void MVAFilter(void);
-int16_t PeakDtcI(void);
+uint16_t PeakDtcI(void);
 void PeakDtcDR(int16_t DR_sample);
 void PeakDtcBP(int16_t DR_sample);
 void UpdateRR(int16_t qrs);
